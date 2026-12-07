@@ -1,5 +1,6 @@
 import RatingStart from "@/components/RatingStar";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import type { Movie } from "../../../components/utilities/type";
 
 const baseUrl = "https://api.themoviedb.org/3/";
@@ -25,6 +26,12 @@ const getMovie = async (movieId: number): Promise<Movie> => {
     // Next 13 cached fetch by default; Next 15+ does not. Keep the old behavior.
     { cache: "force-cache" },
   );
+  if (res.status === 404) {
+    notFound();
+  }
+  if (!res.ok) {
+    throw new Error("Failed to fetch data");
+  }
   return await res.json();
 };
 
@@ -34,6 +41,9 @@ const MovieDetails = async ({
   params: Promise<{ id: string }>;
 }) => {
   const { id } = await params;
+  if (!/^\d+$/.test(id)) {
+    notFound();
+  }
   const movie = await getMovie(Number(id));
   let imageUrl;
   if (movie.backdrop_path) {
