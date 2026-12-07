@@ -22,12 +22,19 @@ const baseUrl = "https://api.themoviedb.org/3/";
 const getMovie = async (movieId: number): Promise<Movie> => {
   const res = await fetch(
     `${baseUrl}movie/${movieId}?api_key=${process.env.API_KEY}`,
+    // Next 13 cached fetch by default; Next 15+ does not. Keep the old behavior.
+    { cache: "force-cache" },
   );
   return await res.json();
 };
 
-const MovieDetails = async ({ params }: { params: { id: string } }) => {
-  const movie = await getMovie(Number(params.id));
+const MovieDetails = async ({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) => {
+  const { id } = await params;
+  const movie = await getMovie(Number(id));
   let imageUrl;
   if (movie.backdrop_path) {
     imageUrl = `https://image.tmdb.org/t/p/w400${

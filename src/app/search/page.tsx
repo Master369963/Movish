@@ -6,11 +6,14 @@ const baseUrl = "https://api.themoviedb.org/3/";
 const SearchPage = async ({
   searchParams,
 }: {
-  searchParams: { q: string; page?: string };
+  searchParams: Promise<{ q: string; page?: string }>;
 }) => {
-  const page = searchParams.page ? Number(searchParams.page) : 1;
+  const { q, page: pageParam } = await searchParams;
+  const page = pageParam ? Number(pageParam) : 1;
   const res = await fetch(
-    `${baseUrl}/search/movie?api_key=${process.env.API_KEY}&query=${searchParams.q}&include_adult=false&language=en-US&page=${page}`,
+    `${baseUrl}/search/movie?api_key=${process.env.API_KEY}&query=${q}&include_adult=false&language=en-US&page=${page}`,
+    // Next 13 cached fetch by default; Next 15+ does not. Keep the old behavior.
+    { cache: "force-cache" },
   );
   const data = await res.json();
   const movies = data.results;
@@ -24,7 +27,7 @@ const SearchPage = async ({
     <div className="px-4 py-8">
       <div className="mx-auto max-w-5xl">
         <h2 className="mb-4 text-xl underline decoration-1">
-          Search keyword: {searchParams.q.toLowerCase()}
+          Search keyword: {q.toLowerCase()}
         </h2>
         <div className="sm:grid_auto sm:grid sm:auto-rows-fr sm:gap-4">
           {movies && movies.length === 0 && (

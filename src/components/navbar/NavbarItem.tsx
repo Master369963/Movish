@@ -19,6 +19,20 @@ const NavbarItem = ({
   //   (!genre && fallback && !pathname.includes("movie")) || genre === param;
   const isActive = genre === param || (pathname === "/" && fallback && !genre);
 
+  return <NavbarLink title={title} param={param} isActive={isActive} />;
+};
+
+// Plain link without the active state. Also shown while the search params
+// load, because useSearchParams() needs a Suspense boundary.
+export const NavbarLink = ({
+  title,
+  param,
+  isActive = false,
+}: {
+  title: string;
+  param: string;
+  isActive?: boolean;
+}) => {
   return (
     <Link
       href={`/?genre=${param}`}

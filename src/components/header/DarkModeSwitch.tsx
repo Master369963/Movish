@@ -10,6 +10,9 @@ const DarkModeSwitch = () => {
   const currentTheme = theme === "system" ? systemTheme : theme
 
   useEffect(() => {
+    // next-themes' documented pattern: render only after mount to avoid a
+    // hydration mismatch, because the theme is unknown on the server.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true)
   }, [])
 

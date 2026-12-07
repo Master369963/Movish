@@ -6,10 +6,11 @@ const baseUrl = "https://api.themoviedb.org/3/";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: { genre?: string; page?: string };
+  searchParams: Promise<{ genre?: string; page?: string }>;
 }) {
-  const genre = searchParams.genre || "fetchTrending";
-  const page = searchParams.page ? Number(searchParams.page) : 1;
+  const { genre: genreParam, page: pageParam } = await searchParams;
+  const genre = genreParam || "fetchTrending";
+  const page = pageParam ? Number(pageParam) : 1;
 
   const res = await fetch(
     `${baseUrl}${
